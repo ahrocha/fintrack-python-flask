@@ -6,8 +6,8 @@ from .models import Account, Transaction, TransactionType, db
 
 def seed_data():
     if Account.query.count() == 0:
-        ronaldo = Account(name="Ronaldo Nazário", email="ronaldo@example.com")
-        kahn = Account(name="Oliver Kahn", email="kahn@example.com")
+        ronaldo = Account(name="Ronaldo Nazário", email="ronaldo@andreyrocha.com")
+        kahn = Account(name="Oliver Kahn", email="kahn@andreyrocha.com")
         db.session.add_all([ronaldo, kahn])
         db.session.commit()
 

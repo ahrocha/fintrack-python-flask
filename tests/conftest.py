@@ -16,11 +16,18 @@ def app():
         db.create_all()
 
         # Create accounts
-        a1 = Account(name="Alice", email="alice@example.com")
-        a2 = Account(name="Bob", email="bob@example.com")
-        a3 = Account(name="Charlie", email="charlie@example.com")
+        a1 = Account(name="Alice", email="alice@andreyrocha.com")
+        a2 = Account(name="Bob", email="bob@andreyrocha.com")
+        a3 = Account(name="Charlie", email="charlie@andreyrocha.com")
         db.session.add_all([a1, a2, a3])
         db.session.commit()
+
+        # Store account IDs in app config for easy access in tests
+        app.config["ACCOUNT_IDS"] = {
+            "alice": a1.id,
+            "bob": a2.id,
+            "charlie": a3.id,
+        }
 
         # Create transactions
         transactions = [
@@ -47,7 +54,7 @@ def app():
                 account_id=a1.id,
             ),
             Transaction(
-                description="Refund — overcharge",
+                description="Refund - overcharge",
                 amount=150.00,
                 type=TransactionType.REFUNDS,
                 date=date(2024, 5, 5),
@@ -83,7 +90,7 @@ def app():
                 account_id=a2.id,
             ),
             Transaction(
-                description="Refund — mouse",
+                description="Refund - mouse",
                 amount=100.00,
                 type=TransactionType.REFUNDS,
                 date=date(2024, 5, 3),
@@ -105,7 +112,7 @@ def app():
                 account_id=a3.id,
             ),
             Transaction(
-                description="Refund — late fee",
+                description="Refund - Free Market",
                 amount=80.00,
                 type=TransactionType.REFUNDS,
                 date=date(2024, 5, 6),
@@ -129,3 +136,8 @@ def app():
 @pytest.fixture
 def client(app):
     return app.test_client()
+
+
+@pytest.fixture
+def account_ids(app):
+    return app.config["ACCOUNT_IDS"]
