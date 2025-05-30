@@ -1,8 +1,8 @@
-from datetime import datetime
-
 from flask import Blueprint, abort, jsonify, request
 
-from ..models import Account, Transaction, TransactionType
+from ..models import Account
+from ..services.account_service import get_account_balance
+from ..services.transaction_service import fetch_account_transactions
 
 account_bp = Blueprint("account_bp", __name__, url_prefix="/api/accounts")
 
@@ -13,6 +13,7 @@ def get_accounts():
     return jsonify([a.to_dict() for a in accounts])
 
 
+@account_bp.route("/<int:account_id>/transactions", methods=["GET"])
 @account_bp.route("/<int:account_id>/transactions", methods=["GET"])
 def get_account_transactions(account_id):
     account = Account.query.get(account_id)
@@ -25,44 +26,38 @@ def get_account_transactions(account_id):
     except ValueError:
         abort(400, description="Invalid 'page' or 'page_size' value.")
 
-    query = Transaction.query.filter_by(account_id=account.id)
-
     tx_type = request.args.get("type")
-    if tx_type:
-        tx_enum = TransactionType(tx_type)
-        query = query.filter(Transaction.type == tx_enum)
-
     start_date = request.args.get("start_date")
     end_date = request.args.get("end_date")
-    date_format = "%Y-%m-%d"
 
-    if start_date:
-        try:
-            start = datetime.strptime(start_date, date_format).date()
-            query = query.filter(Transaction.date >= start)
-        except ValueError:
-            abort(400, description="Invalid 'start_date' format. Use YYYY-MM-DD.")
+    try:
+        result = fetch_account_transactions(
+            account_id=account.id,
+            page=page,
+            page_size=page_size,
+            tx_type=tx_type,
+            start_date=start_date,
+            end_date=end_date,
+        )
+    except ValueError as e:
+        abort(400, description=str(e))
 
-    if end_date:
-        try:
-            end = datetime.strptime(end_date, date_format).date()
-            query = query.filter(Transaction.date <= end)
-        except ValueError:
-            abort(400, description="Invalid 'end_date' format. Use YYYY-MM-DD.")
+    return jsonify(result)
 
-    total = query.count()
-    transactions = (
-        query.order_by(Transaction.date.desc())
-        .offset((page - 1) * page_size)
-        .limit(page_size)
-        .all()
-    )
+
+@account_bp.route("/<int:account_id>/dashboard", methods=["GET"])
+def account_dashboard(account_id):
+    account = Account.query.get(account_id)
+    if not account:
+        abort(404, description="Account not found.")
+
+    balance = get_account_balance(account_id)
 
     return jsonify(
         {
-            "page": page,
-            "page_size": page_size,
-            "total": total,
-            "transactions": [t.to_dict() for t in transactions],
+            "id": account.id,
+            "name": account.name,
+            "email": account.email,
+            "balance": round(balance, 2),
         }
     )
