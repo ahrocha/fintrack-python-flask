@@ -1,6 +1,6 @@
 import os
 
-from flask import Flask
+from flask import Flask, send_from_directory
 from werkzeug.exceptions import HTTPException
 
 from .logging_config import logger
@@ -34,6 +34,14 @@ def create_app():
             "endpoints": {"accounts": "/api/accounts", "transactions": "/api/transactions"},
             "message": "Welcome to FinTrack — a lightweight financial transactions API",
         }
+
+    @app.route("/favicon.ico")
+    def favicon():
+        return send_from_directory(
+            os.path.join(app.root_path, "static"),
+            "favicon.ico",
+            mimetype="image/vnd.microsoft.icon",
+        )
 
     @app.errorhandler(HTTPException)
     def handle_http_exception(e):
