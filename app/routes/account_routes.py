@@ -2,7 +2,7 @@ from datetime import datetime
 
 from flask import Blueprint, abort, jsonify, request
 
-from ..models import Account, Transaction
+from ..models import Account, Transaction, TransactionType
 
 account_bp = Blueprint("account_bp", __name__, url_prefix="/api/accounts")
 
@@ -29,9 +29,8 @@ def get_account_transactions(account_id):
 
     tx_type = request.args.get("type")
     if tx_type:
-        if tx_type not in ("incomes", "expenses", "refunds"):
-            abort(400, description="Invalid transaction type.")
-        query = query.filter_by(type=tx_type)
+        tx_enum = TransactionType(tx_type)
+        query = query.filter(Transaction.type == tx_enum)
 
     start_date = request.args.get("start_date")
     end_date = request.args.get("end_date")

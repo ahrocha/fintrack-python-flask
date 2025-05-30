@@ -17,7 +17,8 @@ def create_app():
 
     with app.app_context():
         db.create_all()
-        seed_data()
+        if app.config.get("TESTING") is not True:
+            seed_data()
 
     from .routes.account_routes import account_bp
     from .routes.transaction_routes import transaction_bp
