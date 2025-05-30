@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    container_name: fintrack-web
+    volumes:
+      - .:/app
+    ports:
+      - "5000:5000"
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/fintrack
+    depends_on:
+      - db
+    # command: ["./wait-for-it.sh", "postgres", "flask", "run", "--host=0.0.0.0", "--port=5000"]
+    # command: flask run --host=0.0.0.0 --port=5000
+
+  db:
+    image: postgres:14
+    container_name: fintrack-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: fintrack
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
